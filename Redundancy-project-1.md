@@ -92,7 +92,7 @@ Change IPv4 from automatic to manual
 IP addr: 10.0.5.100/24
 Gateway and DNS servers: 10.0.5.2
 Screen Shot 2023-01-30 at 8 46 44 PM
-Edit back to main menu of nmtui and select set system hostname, change hostname to web01-sarah
+Edit back to main menu of nmtui and select set system hostname, change hostname to web01-nilesh
 Set up port forwarding, http to web01
 Go back to vyos1
 configure
