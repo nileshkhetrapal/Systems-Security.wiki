@@ -146,3 +146,6 @@ Save and exit the file
 sudo systemctl restart sshd.service
 Go to xubuntu-lan and ssh into web01
 ssh root@10.0.5.100
+
+# Reflections
+I really had fun setting all of these things up. This is the first time I got to set up MFA so this is definitely going to become a core memory. :)
