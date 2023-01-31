@@ -53,7 +53,7 @@ save
 show interfaces
 
 # Nat rules
-
+'''
 configure
 set nat source rule 10 description "NAT FROM LAN to WAN"
 set nat source rule 10 outbound-interface eth0
@@ -62,7 +62,9 @@ set nat source rule 10 translation address masquerade
 commit
 save
 show nat source rule 10
+'''
 #Configuring DNS forwarding
+'''
 set service dns forwarding listen-address 10.0.5.1
 set service dns forwarding allow-from 10.0.5.0/24
 set service dns forwarding system
@@ -71,6 +73,44 @@ commit
 save
 show service
 ping google.com
+'''
+### Configure VRRP group on vyos1
+
+```
+configure
+set high-availability vrrp group WAN vrid 163
+set high-availability vrrp group WAN interface eth0
+set high-availability vrrp group WAN priority '200'
+set high-availability vrrp group WAN address 10.0.17.113/24
+
+set high-availability vrrp group LAN vrid 20
+set high-availability vrrp group LAN interface eth1
+set high-availability vrrp group LAN priority '200'
+set high-availability vrrp group LAN address 10.0.5.1/24
+
+show high-availability vrrp
+commit
+save
+```
+
+### []Configure VRRP group on vyos2
+
+```
+configure
+set high-availability vrrp group LAN vrid 20
+set high-availability vrrp group LAN interface eth1
+set high-availability vrrp group LAN priority '100'
+set high-availability vrrp group LAN address 10.0.5.1/24
+
+set high-availability vrrp group WAN vrid 163
+set high-availability vrrp group WAN interface eth0
+set high-availability vrrp group WAN priority '100'
+set high-availability vrrp group WAN address 10.0.17.113/24
+
+show high-availability vrrp
+commit
+save
+```
 
 # Web 01
 To reset root password
