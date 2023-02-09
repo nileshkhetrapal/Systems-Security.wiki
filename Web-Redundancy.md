@@ -4,15 +4,16 @@ This document provides step-by-step instructions for setting up the web servers,
 Step 1: Setting up web02
 1.1. Install Apache on web02. Apache is an open-source web server software that can be used to host dynamic and static web pages. To install Apache, run the following command in the terminal:
 sql
-
+```
 Copy code
 sudo apt-get update
 sudo apt-get install apache2
+```
 1.2. Verify the Apache installation by visiting the IP address of web02 in a web browser. If Apache is installed correctly, a default page should appear that says "Apache2 Ubuntu Default Page".
 Step 2: Creating HTTP pages
 2.1. On both web01 and web02, create an HTML file that displays the hostname of the server. To create this file, open a text editor and paste the following code:
 php
-
+```
 Copy code
 <html>
 <head>
@@ -22,43 +23,46 @@ Copy code
   <h1>This is Web Server: <em><?php echo gethostname(); ?><_em><_h1>
 </body>
 </html>
+```
 2.2. Save this file as "index.html" in the Apache default root directory, which is usually located at "_var_www/html".
 Step 3: Configuring VyOS Routers
 3.1. Put vyos1 and vyos2 on the OPT network. The OPT network is used to connect the web servers and HA proxies to the Internet. To configure the VyOS routers, connect to each router using the VyOS CLI and run the following commands:
 sql
-
+```
 Copy code
 set interfaces ethernet eth0 address 'IP_ADDRESS/NETMASK'
 set interfaces ethernet eth0 description 'OPT Network'
 commit
+```
 Replace 'IP_ADDRESS/NETMASK' with the appropriate IP address and netmask for the OPT network.
 3.2. Add the OPT setting to vyos. To do this, run the following command in the VyOS CLI:
 sql
 
 Copy code
+```
 set protocols static route 0.0.0.0/0 next-hop 'GATEWAY_IP'
 commit
+```
 Replace 'GATEWAY_IP' with the IP address of the default gateway for the OPT network.
 Step 4: Configuring High Availability Proxies
 4.1. Put ha1 and ha2 on the OPT network. Follow the same steps as in Step 3 to configure the IP address and netmask for the OPT network.
 4.2. Set the hostname and IP addresses on ha1 and ha2. To set the hostname, run the following command in the terminal:
 python
-
+```
 Copy code
 sudo hostnamectl set-hostname 'HOSTNAME'
 Replace 'HOSTNAME' with the desired hostname for the HA proxy. To set the IP address, follow the same steps as in Step 3.
-
+```
 4.3. Set up keepalived between ha1 and ha2. Keepalived is a free and open-source high-availability solution that can be used to monitor the health of HA proxies and automatically failover traffic to the healthy proxy. To set up keepalived, follow these steps:
 4.3.1. Install keepalived on both ha1 and ha2. To install keepalived, run the following command in the terminal:
 sql
-
+```
 Copy code
 sudo apt-get update
 sudo apt-get install keepalived
+```
 4.3.2. Configure the keepalived virtual IP address. The virtual IP address is the IP address that the HA proxies will share. To configure the virtual IP address, create a keepalived configuration file on both ha1 and ha2 and paste the following code:
-kotlin
-
-Copy code
+```
 vrrp_instance VI_1 {
     state MASTER
     interface eth0
@@ -73,13 +77,15 @@ vrrp_instance VI_1 {
         VIP_ADDRESS/NETMASK
     }
 }
+```
 Replace 'VIP_ADDRESS/NETMASK' with the desired virtual IP address and netmask.
 4.3.3. Save the keepalived configuration file in the appropriate location, usually "_etc_keepalived/keepalived.conf".
 4.3.4. Start the keepalived service on both ha1 and ha2. To start the keepalived service, run the following command in the terminal:
 sql
-
+```
 Copy code
 sudo service keepalived start
+```
 Step 5: Changing the IP of Port Forwarding to HA Proxy
 5.1. The port forwarding rule should be changed to forward traffic to the virtual IP address of the HA proxies, instead of directly to the web servers. To change the port forwarding rule, follow the steps specific to your router or firewall device.
 Step 6: Configuring VRRP for the OPT Network
