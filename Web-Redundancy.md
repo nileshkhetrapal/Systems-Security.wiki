@@ -1,3 +1,106 @@
+Title: Web and Proxy Redundancy Setup Documentation
+
+Objective: Set up web and proxy redundancy
+
+## Task 1: Set up web02
+
+Type: Setup
+Stack:
+
+* Apache
+  Entities:
+* web02
+
+Steps:
+
+1. Install Apache on web02:
+  a. Update package lists: `sudo apt-get update` b. Install Apache: `sudo apt-get install apache2`
+  
+2. Create http pages for web01 and web02 that show their hostnames:
+  a. Create an index.html file: `sudo nano /var/www/html/index.html` b. Add content to the file: `<h1>Welcome to [hostname]</h1>` c. Replace `[hostname]` with the respective hostname (web01 or web02)
+  d. Save and exit the file.
+  
+3. Configure network settings:
+  a. Configure IP addresses, subnet masks, and gateways as required for web02.
+  b. Restart the network service: `sudo systemctl restart networking`
+  
+
+## Task 2: Configure VRRP
+
+Type: Setup
+Stack:
+
+* VyOS
+  Entities:
+* vyos1
+* vyos2
+
+Steps:
+
+1. Put vyos1 and vyos2 on the OPT network:
+  a. Configure appropriate interfaces and IP addresses for both devices.
+  
+2. Configure VRRP for OPT:
+  a. Set up VRRP on vyos1 and vyos2 with appropriate virtual IP and priorities.
+  b. Enable VRRP on both devices.
+  
+
+## Task 3: Set up keepalived between ha1 and ha2
+
+Type: Setup
+Stack:
+
+* HAProxy
+* Keepalived
+  Entities:
+* ha1
+* ha2
+
+Steps:
+
+1. Configure HAProxy:
+  a. Install HAProxy on ha1 and ha2: `sudo apt-get install haproxy` b. Configure load balancing and backend server settings for HAProxy.
+  
+2. Configure Keepalived:
+  a. Install Keepalived on ha1 and ha2: `sudo apt-get install keepalived` b. Configure Keepalived settings for VRRP and health checks.
+  c. Start Keepalived service: `sudo systemctl start keepalived`
+  
+3. Set up VRRP on HA proxies:
+  a. Configure VRRP on ha1 and ha2 with appropriate virtual IP and priorities.
+  
+4. Change port forwarding to HA proxy:
+  a. Update port forwarding rules on the router/firewall to point to the HAProxy virtual IP.
+  
+
+## Task 4: Demo video commands
+
+Type: Demo
+Stack:
+
+* cURL
+* SSH
+  Entities:
+* xubuntu-wan
+* xubuntu-lan
+* vyos1
+* vyos2
+* ha1
+* ha2
+* web01
+* web02
+
+Steps:
+
+1. Bring down vyos1:
+  a. Log in to vyos1 and disable the VRRP interface.
+  
+2. Bring down ha1:
+  a. Log in to ha1 and stop the Keepalived service: `sudo systemctl stop keepalived`
+  
+3. Check the status of VRRP and servers:
+  a. Verify the status of VRRP on vyos2 and ha2.
+  b. Use cURL to check the http pages for web01 and web02, ensuring proper load balancing and failover.
+
 # Setting up the Web Servers and High Availability Environment"
 Introduction:
 This document provides step-by-step instructions for setting up the web servers, vyos routers, and high availability environment. The goal is to configure two web servers (web01 and web02), two VyOS routers (vyos1 and vyos2), and two HA proxies (ha1 and ha2) to ensure reliable and high-availability services.
@@ -92,3 +195,4 @@ Step 6: Configuring VRRP for the OPT Network
 6.1. VRRP (Virtual Router Redundancy Protocol) is used to ensure high-availability of the default gateway on the OPT network. To configure VRRP, follow the specific steps for your router or firewall device.
 Conclusion:
 This document has provided detailed instructions for setting up a high-availability environment for web servers and HA proxies. By following these steps, you can ensure reliable and high-availability services for your users. However, as every network is unique, these instructions may need to be modified to fit the specific requirements of your environment.
+
