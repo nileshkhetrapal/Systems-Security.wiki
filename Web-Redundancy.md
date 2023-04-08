@@ -45,7 +45,6 @@ Steps:
   
   Restart the network service:
   
-  Copy code
   
   `sudo systemctl restart networking`
   
@@ -68,6 +67,31 @@ Steps:
 2. Configure VRRP for OPT:
   a. Set up VRRP on vyos1 and vyos2 with appropriate virtual IP and priorities.
   b. Enable VRRP on both devices.
+
+1. Configure interfaces and IP addresses on both devices:
+
+`configure
+set interfaces ethernet eth0 address 10.0.0.1/24
+set interfaces ethernet eth1 address 192.168.10.1/24
+commit
+save
+exit`
+
+Note: Replace the interface names and IP addresses with the appropriate values for your network.
+
+2. Enable VRRP on both devices:
+
+`configure
+set interfaces ethernet eth1 vrrp vrrp-group 1 virtual-address 192.168.10.10
+set interfaces ethernet eth1 vrrp vrrp-group 1 priority 200
+set interfaces ethernet eth1 vrrp vrrp-group 1 preempt true
+commit
+save
+exit`
+
+Note: Replace the virtual IP address and priority values with the appropriate values for your network. You may also need to configure additional VRRP groups for different interfaces or IP addresses.
+
+Repeat the above steps on both vyos1 and vyos2 devices.
   
 
 ## Task 3: Set up keepalived between ha1 and ha2
@@ -95,7 +119,113 @@ Steps:
   
 4. Change port forwarding to HA proxy:
   a. Update port forwarding rules on the router/firewall to point to the HAProxy virtual IP.
-  
+
+Task 3: Set up keepalived between ha1 and ha2
+
+1. Configure HAProxy:
+
+a. Install HAProxy on ha1 and ha2:
+
+`sudo apt-get update
+sudo apt-get install haproxy`
+
+b. Configure load balancing and backend server settings for HAProxy:
+
+`sudo nano /etc/haproxy/haproxy.cfg`
+
+Add the following configuration:
+
+`frontend web
+ bind <HAProxy Virtual IP>:80
+ mode http
+ default_backend web-backend
+backend web-backend
+ mode http
+ balance roundrobin
+ server web01 <web01 IP>:80 check
+ server web02 <web02 IP>:80 check`
+
+Save and exit the file.
+
+2. Configure Keepalived:
+
+a. Install Keepalived on ha1 and ha2:
+
+`sudo apt-get update
+sudo apt-get install keepalived`
+
+b. Configure Keepalived settings for VRRP and health checks:
+
+`sudo nano /etc/keepalived/keepalived.conf`
+
+Add the following configuration:
+
+`global_defs {
+ router_id <ha1 or ha2 hostname>
+}
+vrrp_script chk_haproxy {
+ script "/usr/bin/killall -0 haproxy"
+ interval 2
+ weight 2
+}
+vrrp_instance VI_1 {
+ interface <network interface>
+ state MASTER
+ virtual_router_id 51
+ priority 101
+ authentication {
+ auth_type PASS
+ auth_pass <password>
+ }
+ virtual_ipaddress {
+ <HAProxy Virtual IP>
+ }
+ track_script {
+ chk_haproxy
+ }
+}`
+
+Replace `<ha1 or ha2 hostname>` with the respective hostname, `<network interface>` with the network interface used for VRRP, `<password>` with a strong authentication password, and `<HAProxy Virtual IP>` with the virtual IP used for HAProxy.
+
+c. Start Keepalived service:
+
+`sudo systemctl start keepalived`
+
+3. Set up VRRP on HA proxies:
+
+a. Configure VRRP on ha1 and ha2 with appropriate virtual IP and priorities:
+
+`sudo nano /etc/network/interfaces`
+
+Add the following configuration:
+
+`auto <network interface>
+iface <network interface> inet static
+ address <HAProxy Virtual IP>
+ netmask <subnet mask>
+ vrrp_instance VI_1 {
+ interface <network interface>
+ state MASTER|BACKUP
+ virtual_router_id 51
+ priority 101|100
+ authentication {
+ auth_type PASS
+ auth_pass <password>
+ }
+ virtual_ipaddress {
+ <HAProxy Virtual IP>
+ }
+ }`
+
+Replace `<network interface>` with the network interface used for VRRP, `<HAProxy Virtual IP>` with the virtual IP used for HAProxy, `<subnet mask>` with the subnet mask used for the network, `<password>` with a strong authentication password, and `<state>` and `<priority>` with the appropriate values for each server (ha1 should be MASTER with higher priority, while ha2 should be BACKUP with lower priority).
+
+4. Change port forwarding to HA proxy:
+
+a. Update port forwarding rules on the router/firewall to point to the HAProxy virtual IP. This will depend on the specific router/firewall being used, but the general steps are:
+
+* Log in to the router/firewall management interface.
+* Navigate to the port forwarding or NAT settings.
+* Add a new rule to forward traffic on port 80 (and any other relevant ports) to the HAProxy virtual IP.
 
 ## Task 4: Demo video commands
 
