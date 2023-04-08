@@ -23,6 +23,31 @@ Steps:
 3. Configure network settings:
   a. Configure IP addresses, subnet masks, and gateways as required for web02.
   b. Restart the network service: `sudo systemctl restart networking`
+
+* Install Apache on web02:
+  
+  `sudo apt-get update
+  sudo apt-get install apache2`
+  
+* Create http pages for web01 and web02 that show their hostnames:
+  
+  `sudo nano /var/www/html/index.html`
+  
+  Add the following content to the file, replacing `[hostname]` with the respective hostname (web01 or web02):
+  
+  `<h1>Welcome to [hostname]</h1>`
+  
+  Save and exit the file.
+  
+* Configure network settings:
+  
+  Configure IP addresses, subnet masks, and gateways as required for web02. This can be done using the appropriate network configuration commands for your system.
+  
+  Restart the network service:
+  
+  Copy code
+  
+  `sudo systemctl restart networking`
   
 
 ## Task 2: Configure VRRP
